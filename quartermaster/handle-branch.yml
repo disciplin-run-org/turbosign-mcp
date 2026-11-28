@@ -1,0 +1,12 @@
+# Quartermaster's handle-branch manifest for turbosign-mcp (jjstack/handle-branch/plan.md, Manifest).
+# QM reads it from the target branch for checks and from the merge commit for deploy.
+review:
+  class: ai
+tests:
+  # The whole suite: scripts/suite.sh, the one scripts/release.sh runs (self-test, then
+  # pytest). The merge queue (QM #1897) runs it at a catch-up head from a fresh checkout,
+  # so uv supplies a throwaway environment with the dev extras; suite.sh finds no .venv
+  # and uses the python3 uv puts first on PATH.
+  command: "uv run --no-project --python 3.12 --with '.[dev]' bash scripts/suite.sh"
+docs:
+  changelog: CHANGELOG.md
