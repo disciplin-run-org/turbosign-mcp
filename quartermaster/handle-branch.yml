@@ -1,12 +1,21 @@
-# Quartermaster's handle-branch manifest for turbosign-mcp (jjstack/handle-branch/plan.md, Manifest).
-# QM reads it from the target branch for checks and from the merge commit for deploy.
+# quartermaster/handle-branch.yml for disciplin-run-org/turbosign-mcp: how handle-branch finishes branches of this repo.
+# Written by Quartermaster from the answers given on the run page.
+# target:   # not set: beta when the repo has it, else its default branch
 review:
-  class: ai
+  class: ai   # ai: the AI review approves; human: then the human pair in Quartermaster's settings
+# deploy:   # none: nothing is deployed. Add an environment named like the target, e.g.
+#   main: {commands: ["./deploy.sh"], release: human}   # human: a person runs them
+qa:
+  # command:   # none; the check run on the merge commit after a merge
 tests:
-  # The whole suite: scripts/suite.sh, the one scripts/release.sh runs (self-test, then
-  # pytest). The merge queue (QM #1897) runs it at a catch-up head from a fresh checkout,
-  # so uv supplies a throwaway environment with the dev extras; suite.sh finds no .venv
-  # and uses the python3 uv puts first on PATH.
-  command: "uv run --no-project --python 3.12 --with '.[dev]' bash scripts/suite.sh"
+  command: "uv run --no-project --python 3.12 --with '.[dev]' bash scripts/suite.sh"   # the repo's own suite, run on the branch before its pull request (rung 2)
+  unread: ["architrix/"]   # folders the suite does not read: a merge train tests without them and a green run counts past them, so a push to them alone costs no new suite
+release:
+  promote: never   # never; automatic: Quartermaster promotes; human: a person does
+  # to:   # not set: the repo's default branch
 docs:
-  changelog: CHANGELOG.md
+  changelog: "CHANGELOG.md"   # the change log a run updates
+  spec: ["docs/tools/leanspecs/product.json", "leanspecs/product.json", ".leanspecs/product.json"]   # the files that count as the spec
+budget:
+  review_rounds: 3   # AI review rounds before it asks you
+  wall_clock_hours: 24   # automated hours; more while the run gets further, then it asks you
